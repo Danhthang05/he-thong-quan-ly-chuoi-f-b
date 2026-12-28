@@ -1,0 +1,73 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: fnb-pos-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fnb_pos}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: public
+    validate-on-migrate: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  qr:
+    # Base URL used when constructing printable table QR links
+    base-url: ${APP_QR_BASE_URL:http://localhost:5173/order}
+  jwt:
+    # Must be at least 32 characters for HS256; override via JWT_SECRET in production
+    secret: ${JWT_SECRET:kafeflow-dev-secret-key-change-me-in-production-2026}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:24}
+  session:
+    ttl-hours: ${SESSION_TTL_HOURS:4}
+  vietqr:
+    bank-bin: ${VIETQR_BANK_BIN:970422}
+    bank-name: ${VIETQR_BANK_NAME:MBBank}
+    account-no: ${VIETQR_ACCOUNT_NO:0123456789}
+    account-name: ${VIETQR_ACCOUNT_NAME:KAFEFLOW FNB CHAIN}
+    template: ${VIETQR_TEMPLATE:compact2}
+    webhook-secret: ${VIETQR_WEBHOOK_SECRET:dev-webhook-secret}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method

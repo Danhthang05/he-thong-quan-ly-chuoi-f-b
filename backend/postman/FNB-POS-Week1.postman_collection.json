@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "F&B POS - Week 1 Foundation",
+    "description": "Week 1 CRUD endpoints for Branches, Dining Tables (QR secret rotation), Categories, Master Menu Items (JSONB modifiers_config), and Branch Menu Overrides.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "branchId", "value": "1" },
+    { "key": "tableId", "value": "1" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "menuItemId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "Actuator Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" }
+        }
+      ]
+    },
+    {
+      "name": "1. Branches",
+      "item": [
+        {
+          "name": "List Branches",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/branches?activeOnly=false&page=0&size=20" }
+        },
+        {
+          "name": "Create Branch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/branches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DN-HC-01\",\n  \"name\": \"KafeFlow Hải Châu\",\n  \"address\": \"100 Bạch Đằng, Hải Châu, Đà Nẵng\",\n  \"phone\": \"0236-3888-3003\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Branch by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/branches/{{branchId}}" }
+        },
+        {
+          "name": "Update Branch",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/branches/{{branchId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HN-CG-01\",\n  \"name\": \"KafeFlow Cầu Giấy (Flagship)\",\n  \"address\": \"125 Xuân Thủy, Cầu Giấy, Hà Nội\",\n  \"phone\": \"024-3888-1001\",\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Dining Tables",
+      "item": [
+        {
+          "name": "List Tables in Branch",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/branches/{{branchId}}/tables" }
+        },
+        {
+          "name": "Create Table in Branch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/branches/{{branchId}}/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableCode\": \"T07\",\n  \"tableName\": \"Bàn 07 - Sân vườn\",\n  \"capacity\": 6\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Table Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/tables/{{tableId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESERVED\"\n}" }
+          }
+        },
+        {
+          "name": "Rotate Table QR Secret",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/tables/{{tableId}}/rotate-qr" }
+        }
+      ]
+    },
+    {
+      "name": "3. Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categories?activeOnly=true" }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Đá xay\",\n  \"slug\": \"da-xay\",\n  \"description\": \"Thức uống đá xay mát lạnh\",\n  \"sortOrder\": 5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Menu Items (JSONB)",
+      "item": [
+        {
+          "name": "List Master Menu Items",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/menu-items" }
+        },
+        {
+          "name": "Create Menu Item with JSONB Modifiers",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/menu-items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 2,\n  \"sku\": \"TR-VAI-HOA-HONG\",\n  \"name\": \"Trà vải hoa hồng\",\n  \"description\": \"Trà nhài ủ lạnh kết hợp vải tươi và syrup hoa hồng\",\n  \"basePrice\": 49000,\n  \"imageUrl\": \"https://placehold.co/600x400?text=Tra+Vai\",\n  \"sortOrder\": 3,\n  \"modifiersConfig\": [\n    {\n      \"code\": \"size\",\n      \"name\": \"Chọn size\",\n      \"required\": true,\n      \"minSelect\": 1,\n      \"maxSelect\": 1,\n      \"options\": [\n        { \"code\": \"M\", \"label\": \"Size M\", \"priceDelta\": 0, \"defaultSelected\": true },\n        { \"code\": \"L\", \"label\": \"Size L\", \"priceDelta\": 10000, \"defaultSelected\": false }\n      ]\n    },\n    {\n      \"code\": \"topping\",\n      \"name\": \"Topping thêm\",\n      \"required\": false,\n      \"minSelect\": 0,\n      \"maxSelect\": 2,\n      \"options\": [\n        { \"code\": \"VAI_MIENG\", \"label\": \"Thêm quả vải\", \"priceDelta\": 12000, \"defaultSelected\": false },\n        { \"code\": \"THACH_HOA_HONG\", \"label\": \"Thạch hoa hồng\", \"priceDelta\": 9000, \"defaultSelected\": false }\n      ]\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Branch Menu Overrides",
+      "item": [
+        {
+          "name": "Get Effective Menu for Branch",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/branches/{{branchId}}/menu?availableOnly=false" }
+        },
+        {
+          "name": "Set Branch Price Override / Sold-out",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/branches/2/menu/{{menuItemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": true,\n  \"priceOverride\": 41000\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

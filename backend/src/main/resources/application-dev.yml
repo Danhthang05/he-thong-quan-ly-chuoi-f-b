@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    # Dev profile adds idempotent sample seed data (use a separate DB from production)
+    locations: classpath:db/migration,classpath:db/seed
+
+logging:
+  level:
+    com.fnb.pos: DEBUG
+    org.flywaydb: INFO
