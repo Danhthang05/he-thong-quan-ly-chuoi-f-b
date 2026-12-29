@@ -67,4 +67,19 @@ public class BranchMenuService {
         BranchMenuItem saved = branchMenuItemRepository.save(override);
         return MenuMapper.toBranchMenuItemResponse(branchId, menuItem, saved);
     }
+
+    @Transactional
+    public BranchMenuItemResponse updateAvailability(Long branchId, Long menuItemId, boolean available) {
+        Branch branch = branchService.getEntityById(branchId);
+        MenuItem menuItem = menuItemService.getEntityWithCategory(menuItemId);
+
+        BranchMenuItemId id = new BranchMenuItemId(branchId, menuItemId);
+        BranchMenuItem override = branchMenuItemRepository.findById(id)
+                .orElseGet(() -> new BranchMenuItem(branch, menuItem, available, null));
+
+        override.setAvailable(available);
+
+        BranchMenuItem saved = branchMenuItemRepository.save(override);
+        return MenuMapper.toBranchMenuItemResponse(branchId, menuItem, saved);
+    }
 }

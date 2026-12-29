@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/webhooks")
-@Tag(name = "Webhooks", description = "Bank / VietQR payment reconciliation webhook")
+@Tag(name = "4. System - Webhooks", description = "Bank / VietQR payment reconciliation webhook")
 public class WebhookController {
 
     private final PaymentService paymentService;

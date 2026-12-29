@@ -16,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/users")
-@Tag(name = "Users & RBAC", description = "Staff account management")
+@Tag(name = "3. Admin - Users & RBAC", description = "Staff account management")
 public class UserController {
 
     private final UserService userService;

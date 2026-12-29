@@ -1,5 +1,7 @@
 package com.fnb.pos.session.controller;
 
+import com.fnb.pos.branch.dto.BranchResponse;
+import com.fnb.pos.branch.service.BranchService;
 import com.fnb.pos.common.api.ApiResponse;
 import com.fnb.pos.menu.dto.BranchMenuItemResponse;
 import com.fnb.pos.menu.service.BranchMenuService;
@@ -15,6 +17,8 @@ import com.fnb.pos.session.service.TableSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,24 +27,34 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/public")
-@Tag(name = "Public QR Ordering", description = "Customer mobile QR endpoints (no login required)")
+@Tag(name = "1. Customer - QR Ordering", description = "Public customer mobile QR endpoints (no login required)")
 public class PublicQrController {
 
     private final TableSessionService sessionService;
     private final BranchMenuService branchMenuService;
     private final OrderService orderService;
     private final PaymentService paymentService;
+    private final BranchService branchService;
 
     public PublicQrController(
             TableSessionService sessionService,
             BranchMenuService branchMenuService,
             OrderService orderService,
-            PaymentService paymentService
+            PaymentService paymentService,
+            BranchService branchService
     ) {
         this.sessionService = sessionService;
         this.branchMenuService = branchMenuService;
         this.orderService = orderService;
         this.paymentService = paymentService;
+        this.branchService = branchService;
+    }
+
+    @GetMapping("/branches")
+    @Operation(summary = "List active branches for public registration and branch selection")
+    public ApiResponse<List<BranchResponse>> listActiveBranches() {
+        var page = branchService.list(true, PageRequest.of(0, 100, Sort.by(Sort.Direction.ASC, "id")));
+        return ApiResponse.ok(page.items());
     }
 
     @GetMapping("/qr/{qrSecret}")

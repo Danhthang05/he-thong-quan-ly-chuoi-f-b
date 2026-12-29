@@ -16,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Table Sessions", description = "Open/close dining sessions and manage dynamic session tokens")
+@Tag(name = "2. Staff - Table Sessions", description = "Open/close dining sessions and manage dynamic session tokens")
 public class TableSessionController {
 
     private final TableSessionService sessionService;

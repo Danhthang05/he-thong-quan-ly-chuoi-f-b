@@ -31,10 +31,13 @@ ON CONFLICT (branch_id, table_code) DO NOTHING;
 
 -- 3. Categories
 INSERT INTO categories (name, slug, description, sort_order, is_active) VALUES
-    ('Cà phê',                 'ca-phe',         'Cà phê phin truyền thống và espresso rang xay mới', 1, TRUE),
-    ('Trà & Trà sữa',          'tra-va-tra-sua', 'Trà trái cây tươi và trà sữa đậm vị',               2, TRUE),
-    ('Bánh ngọt',              'banh-ngot',      'Bánh nướng tươi mỗi ngày',                          3, TRUE),
-    ('Đồ ăn nhẹ',              'do-an-nhe',      'Món ăn kèm phù hợp cho nhóm bạn',                   4, TRUE)
+    ('Phở & Bún',              'pho-va-bun',       'Phở bò, phở gà, bún bò Huế, bún chả nóng hổi',    1, TRUE),
+    ('Cơm',                    'com',              'Cơm tấm sườn bì chả, cơm gà xối mỡ đậm vị',        2, TRUE),
+    ('Bánh mì & Khai vị',      'banh-mi-khai-vi',  'Bánh mì giòn rụm và gỏi cuốn tươi ngon',           3, TRUE),
+    ('Cà phê',                 'ca-phe',           'Cà phê phin truyền thống và espresso rang xay mới', 4, TRUE),
+    ('Trà & Trà sữa',          'tra-va-tra-sua',   'Trà trái cây tươi và trà sữa đậm vị',              5, TRUE),
+    ('Bánh ngọt',              'banh-ngot',        'Bánh nướng tươi mỗi ngày',                         6, TRUE),
+    ('Đồ ăn nhẹ',              'do-an-nhe',        'Món ăn kèm phù hợp cho nhóm bạn',                  7, TRUE)
 ON CONFLICT (slug) DO NOTHING;
 
 -- 4. Master Menu Items (with structured JSONB modifiers_config)
@@ -127,7 +130,105 @@ FROM (VALUES
 JOIN categories c ON c.slug = v.category_slug
 ON CONFLICT (sku) DO NOTHING;
 
--- 5. Sample Branch Menu Overrides (demonstrates per-branch sold-out & price override)
+-- 5. Vietnamese Food Menu Items (Cơm, Bún, Phở, Bánh mì, Gỏi cuốn) with real photo URLs
+INSERT INTO menu_items (category_id, sku, name, description, base_price, image_url, modifiers_config, is_available, sort_order)
+SELECT c.id, v.sku, v.name, v.description, v.base_price, v.image_url, v.modifiers_config::jsonb, TRUE, v.sort_order
+FROM (VALUES
+    ('pho-va-bun', 'PHO-BO-TAI-NAM', 'Phở bò tái nạm', 'Nước dùng xương bò hầm 12 tiếng, thịt tái mềm và nạm giòn', 55000,
+     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"size","name":"Cỡ tô","required":true,"minSelect":1,"maxSelect":1,"options":[
+          {"code":"NORMAL","label":"Tô thường","priceDelta":0,"defaultSelected":true},
+          {"code":"LARGE","label":"Tô đặc biệt (+thịt)","priceDelta":15000,"defaultSelected":false}
+        ]},
+        {"code":"topping","name":"Gọi thêm","required":false,"minSelect":0,"maxSelect":3,"options":[
+          {"code":"QUAY","label":"Quẩy giòn","priceDelta":5000,"defaultSelected":false},
+          {"code":"TRUNG_CHAN","label":"Trứng chần","priceDelta":8000,"defaultSelected":false},
+          {"code":"THEM_BO","label":"Thêm thịt bò tái","priceDelta":20000,"defaultSelected":false}
+        ]}
+      ]', 1),
+    ('pho-va-bun', 'PHO-GA-LA-CHANH', 'Phở gà lá chanh', 'Thịt gà ta xé phay thơm mùi lá chanh, nước dùng thanh ngọt', 50000,
+     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"part","name":"Chọn phần thịt","required":true,"minSelect":1,"maxSelect":1,"options":[
+          {"code":"MIX","label":"Lẫn đùi & lườn","priceDelta":0,"defaultSelected":true},
+          {"code":"DUI","label":"Toàn đùi","priceDelta":8000,"defaultSelected":false},
+          {"code":"LUON","label":"Toàn lườn","priceDelta":0,"defaultSelected":false}
+        ]},
+        {"code":"topping","name":"Gọi thêm","required":false,"minSelect":0,"maxSelect":2,"options":[
+          {"code":"QUAY","label":"Quẩy giòn","priceDelta":5000,"defaultSelected":false},
+          {"code":"TRUNG_NON","label":"Trứng non","priceDelta":15000,"defaultSelected":false}
+        ]}
+      ]', 2),
+    ('pho-va-bun', 'BUN-BO-HUE', 'Bún bò Huế đặc biệt', 'Nước dùng sả ớt cay nồng, giò heo, chả cua và bò bắp', 60000,
+     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"spice","name":"Độ cay","required":true,"minSelect":1,"maxSelect":1,"options":[
+          {"code":"NONE","label":"Không cay","priceDelta":0,"defaultSelected":false},
+          {"code":"MILD","label":"Ít cay","priceDelta":0,"defaultSelected":true},
+          {"code":"HOT","label":"Cay vừa","priceDelta":0,"defaultSelected":false},
+          {"code":"EXTRA","label":"Rất cay","priceDelta":0,"defaultSelected":false}
+        ]},
+        {"code":"topping","name":"Thêm topping","required":false,"minSelect":0,"maxSelect":2,"options":[
+          {"code":"CHA_CUA","label":"Thêm chả cua","priceDelta":12000,"defaultSelected":false},
+          {"code":"GIO_HEO","label":"Thêm khoanh giò","priceDelta":18000,"defaultSelected":false}
+        ]}
+      ]', 3),
+    ('pho-va-bun', 'BUN-CHA-HN', 'Bún chả Hà Nội', 'Chả viên và ba chỉ nướng than hoa, nước mắm chua ngọt đu đủ xanh', 55000,
+     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"topping","name":"Gọi thêm","required":false,"minSelect":0,"maxSelect":2,"options":[
+          {"code":"NEM_CUA","label":"Nem cua bể (1 chiếc)","priceDelta":15000,"defaultSelected":false},
+          {"code":"THEM_BUN","label":"Thêm bún","priceDelta":5000,"defaultSelected":false}
+        ]}
+      ]', 4),
+    ('com', 'COM-TAM-SUON', 'Cơm tấm sườn bì chả', 'Sườn cốt lết nướng mật ong, bì thính, chả trứng hấp và mỡ hành', 58000,
+     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"topping","name":"Thêm món","required":false,"minSelect":0,"maxSelect":3,"options":[
+          {"code":"OP_LA","label":"Trứng ốp la","priceDelta":8000,"defaultSelected":false},
+          {"code":"CHA_TRUNG","label":"Thêm chả trứng","priceDelta":12000,"defaultSelected":false},
+          {"code":"THEM_SUON","label":"Thêm miếng sườn","priceDelta":25000,"defaultSelected":false}
+        ]}
+      ]', 1),
+    ('com', 'COM-GA-XOI-MO', 'Cơm gà xối mỡ', 'Đùi gà góc tư da giòn rụm, cơm rang tỏi vàng óng ăn kèm đồ chua', 52000,
+     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"topping","name":"Thêm món","required":false,"minSelect":0,"maxSelect":2,"options":[
+          {"code":"CANH_RONG_BIEN","label":"Chén canh rong biển","priceDelta":10000,"defaultSelected":false},
+          {"code":"THEM_COM","label":"Thêm cơm chiên","priceDelta":8000,"defaultSelected":false}
+        ]}
+      ]', 2),
+    ('banh-mi-khai-vi', 'BM-THIT-NUONG', 'Bánh mì thịt nướng', 'Bánh mì giòn nóng, thịt heo nướng sả, pate nhà làm và đồ chua', 32000,
+     'https://images.unsplash.com/photo-1563282397-db1ac3a6bf86?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"spice","name":"Độ cay","required":true,"minSelect":1,"maxSelect":1,"options":[
+          {"code":"NONE","label":"Không ớt","priceDelta":0,"defaultSelected":false},
+          {"code":"MILD","label":"Ít ớt","priceDelta":0,"defaultSelected":true},
+          {"code":"HOT","label":"Nhiều ớt","priceDelta":0,"defaultSelected":false}
+        ]}
+      ]', 1),
+    ('banh-mi-khai-vi', 'GOI-CUON-TOM', 'Gỏi cuốn tôm thịt', 'Bánh tráng cuốn tôm tươi, thịt luộc, bún và rau sống (3 cuốn)', 38000,
+     'https://images.unsplash.com/photo-1563282397-db1ac3a6bf86?auto=format&fit=crop&w=800&q=80',
+     '[
+        {"code":"sauce","name":"Nước chấm","required":true,"minSelect":1,"maxSelect":1,"options":[
+          {"code":"TUONG_DEN","label":"Tương đen đậu phộng","priceDelta":0,"defaultSelected":true},
+          {"code":"MAM_CHUA_NGOT","label":"Nước mắm chua ngọt","priceDelta":0,"defaultSelected":false}
+        ]}
+      ]', 2)
+) AS v(category_slug, sku, name, description, base_price, image_url, modifiers_config, sort_order)
+JOIN categories c ON c.slug = v.category_slug
+ON CONFLICT (sku) DO UPDATE SET
+    image_url = EXCLUDED.image_url,
+    description = EXCLUDED.description;
+
+-- Update beverage items to use real photo instead of placehold.co
+UPDATE menu_items
+SET image_url = 'https://images.unsplash.com/photo-1743310835057-560495386d45?auto=format&fit=crop&w=800&q=80'
+WHERE sku IN ('CF-SUA-DA', 'CF-BAC-XIU', 'TR-DAO-CAM-SA', 'TS-OLONG-NUONG')
+  AND image_url LIKE 'https://placehold.co%';
+
+-- 6. Sample Branch Menu Overrides (demonstrates per-branch sold-out & price override)
 -- HCM-Q1-01 sells Tiramisu as temporarily sold out, and Cà phê sữa đá at 39,000 VND
 INSERT INTO branch_menu_items (branch_id, menu_item_id, is_available, price_override)
 SELECT b.id, m.id, v.is_available, v.price_override
@@ -138,3 +239,69 @@ FROM (VALUES
 JOIN branches b ON b.code = v.branch_code
 JOIN menu_items m ON m.sku = v.sku
 ON CONFLICT (branch_id, menu_item_id) DO NOTHING;
+
+-- 7. Sample Active Sessions & KDS Orders for HN-CG-01 (so Kitchen Display shows live cards right away)
+-- Table statuses
+UPDATE dining_tables dt
+SET status = 'OCCUPIED'
+FROM branches b
+WHERE dt.branch_id = b.id
+  AND b.code = 'HN-CG-01'
+  AND dt.table_code IN ('T01', 'T02', 'T03', 'T04', 'T05');
+
+-- Open sessions (deterministic tokens so re-run is idempotent)
+INSERT INTO table_sessions (table_id, branch_id, session_token, guest_count, status, opened_at, expires_at)
+SELECT dt.id, b.id, v.token, v.guests, 'OPEN', NOW() - (v.mins_ago || ' minutes')::interval, NOW() + INTERVAL '4 hours'
+FROM (VALUES
+    ('T01', 'seed-session-hn-t01', 2, 18),
+    ('T02', 'seed-session-hn-t02', 4, 12),
+    ('T03', 'seed-session-hn-t03', 2, 4),
+    ('T04', 'seed-session-hn-t04', 3, 2),
+    ('T05', 'seed-session-hn-t05', 4, 22)
+) AS v(table_code, token, guests, mins_ago)
+JOIN branches b ON b.code = 'HN-CG-01'
+JOIN dining_tables dt ON dt.branch_id = b.id AND dt.table_code = v.table_code
+WHERE NOT EXISTS (
+    SELECT 1 FROM table_sessions ts WHERE ts.session_token = v.token
+)
+AND NOT EXISTS (
+    SELECT 1 FROM table_sessions ts WHERE ts.table_id = dt.id AND ts.status IN ('OPEN', 'PENDING_PAYMENT')
+);
+
+-- Seed orders across PENDING, COOKING (warn 12m & late 18m), and DONE
+INSERT INTO orders (session_id, branch_id, order_number, idempotency_key, status, note, created_at, updated_at)
+SELECT ts.id, ts.branch_id, v.order_number, v.idem_key, v.status, v.note,
+       NOW() - (v.created_ago || ' minutes')::interval,
+       NOW() - (v.updated_ago || ' minutes')::interval
+FROM (VALUES
+    ('seed-session-hn-t01', 'SEED-HN-001', 'seed-idem-001', 'COOKING', 'Khách ăn gấp, làm sớm giúp', 18, 15),
+    ('seed-session-hn-t02', 'SEED-HN-002', 'seed-idem-002', 'COOKING', NULL,                          12, 9),
+    ('seed-session-hn-t03', 'SEED-HN-003', 'seed-idem-003', 'PENDING', NULL,                           4, 4),
+    ('seed-session-hn-t04', 'SEED-HN-004', 'seed-idem-004', 'PENDING', 'Mang nước ra trước',           2, 2),
+    ('seed-session-hn-t05', 'SEED-HN-005', 'seed-idem-005', 'DONE',    NULL,                          22, 10)
+) AS v(session_token, order_number, idem_key, status, note, created_ago, updated_ago)
+JOIN table_sessions ts ON ts.session_token = v.session_token
+ON CONFLICT (order_number) DO NOTHING;
+
+-- Seed order items with highlighted notes (allergy, no onion, less spicy) & modifiers
+INSERT INTO order_items (order_id, menu_item_id, item_name_snapshot, quantity, unit_price, selected_options, options_price, line_total, item_status, note, created_at)
+SELECT o.id, m.id, m.name, v.qty, m.base_price, v.opts::jsonb, v.opts_price,
+       (m.base_price + v.opts_price) * v.qty, v.item_status, v.note, o.created_at
+FROM (VALUES
+    ('SEED-HN-001', 'PHO-BO-TAI-NAM', 2, '[{"groupCode":"size","groupName":"Cỡ tô","optionCode":"LARGE","optionLabel":"Tô đặc biệt (+thịt)","priceDelta":15000}]', 15000, 'COOKING', 'Không hành lá, thêm nhiều giá'),
+    ('SEED-HN-001', 'GOI-CUON-TOM',   1, '[{"groupCode":"sauce","groupName":"Nước chấm","optionCode":"MAM_CHUA_NGOT","optionLabel":"Nước mắm chua ngọt","priceDelta":0}]', 0, 'DONE', 'Dị ứng đậu phộng - tuyệt đối không dùng tương đen'),
+    ('SEED-HN-002', 'COM-TAM-SUON',   2, '[{"groupCode":"topping","groupName":"Thêm món","optionCode":"OP_LA","optionLabel":"Trứng ốp la","priceDelta":8000}]', 8000, 'COOKING', 'Không mỡ hành'),
+    ('SEED-HN-002', 'BUN-BO-HUE',     1, '[{"groupCode":"spice","groupName":"Độ cay","optionCode":"MILD","optionLabel":"Ít cay","priceDelta":0}]', 0, 'PENDING', 'Ít cay, không tiết'),
+    ('SEED-HN-002', 'TR-DAO-CAM-SA',  2, '[{"groupCode":"size","groupName":"Chọn size","optionCode":"M","optionLabel":"Size M","priceDelta":0}]', 0, 'DONE', '50% đường, ít đá'),
+    ('SEED-HN-003', 'PHO-BO-TAI-NAM', 1, '[]', 0, 'PENDING', 'Tái chín, ít nước béo'),
+    ('SEED-HN-003', 'COM-GA-XOI-MO',  1, '[]', 0, 'PENDING', NULL),
+    ('SEED-HN-004', 'BUN-CHA-HN',     2, '[{"groupCode":"topping","groupName":"Gọi thêm","optionCode":"NEM_CUA","optionLabel":"Nem cua bể (1 chiếc)","priceDelta":15000}]', 15000, 'PENDING', 'Không ớt'),
+    ('SEED-HN-004', 'CF-SUA-DA',      2, '[{"groupCode":"ice","groupName":"Lượng đá","optionCode":"SEPARATE","optionLabel":"Đá riêng","priceDelta":0}]', 0, 'PENDING', 'Đá riêng'),
+    ('SEED-HN-005', 'COM-TAM-SUON',   2, '[]', 0, 'DONE', NULL),
+    ('SEED-HN-005', 'BM-THIT-NUONG',  1, '[]', 0, 'DONE', 'Không ớt')
+) AS v(order_number, sku, qty, opts, opts_price, item_status, note)
+JOIN orders o ON o.order_number = v.order_number
+JOIN menu_items m ON m.sku = v.sku
+WHERE NOT EXISTS (
+    SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.menu_item_id = m.id
+);

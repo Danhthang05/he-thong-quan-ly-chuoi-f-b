@@ -14,11 +14,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/branches")
-@Tag(name = "1. Branches", description = "Multi-branch chain location management")
+@Tag(name = "3. Admin - Branches", description = "Multi-branch chain location management")
 public class BranchController {
 
     private final BranchService branchService;
@@ -28,6 +29,7 @@ public class BranchController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @Operation(summary = "Create a new branch")
     public ResponseEntity<ApiResponse<BranchResponse>> create(@Valid @RequestBody CreateBranchRequest request) {
         BranchResponse response = branchService.create(request);
@@ -36,6 +38,7 @@ public class BranchController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
     @Operation(summary = "List branches (paginated)")
     public ApiResponse<PageResponse<BranchResponse>> list(
             @RequestParam(defaultValue = "false") boolean activeOnly,
@@ -45,12 +48,14 @@ public class BranchController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
     @Operation(summary = "Get branch details by id")
     public ApiResponse<BranchResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(branchService.getById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @Operation(summary = "Update branch details")
     public ApiResponse<BranchResponse> update(
             @PathVariable Long id,
@@ -60,6 +65,7 @@ public class BranchController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @Operation(summary = "Soft-deactivate a branch (preserves historical orders/tables)")
     public ApiResponse<BranchResponse> deactivate(@PathVariable Long id) {
         return ApiResponse.ok("Branch deactivated successfully", branchService.deactivate(id));

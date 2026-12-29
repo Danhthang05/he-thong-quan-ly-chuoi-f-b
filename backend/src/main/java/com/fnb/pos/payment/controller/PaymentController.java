@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Payments", description = "Cash & VietQR checkout")
+@Tag(name = "2. Staff - Payments", description = "Cash & VietQR checkout")
 public class PaymentController {
 
     private final PaymentService paymentService;

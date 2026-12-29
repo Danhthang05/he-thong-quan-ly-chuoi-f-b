@@ -6,9 +6,9 @@ spring:
     name: fnb-pos-backend
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/fnb_pos}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/DoAn}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    password: ${DB_PASSWORD:123456}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: ${DB_POOL_MAX:10}
@@ -40,7 +40,7 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
   qr:
     # Base URL used when constructing printable table QR links
-    base-url: ${APP_QR_BASE_URL:http://localhost:5173/order}
+    base-url: ${APP_QR_BASE_URL:http://localhost:5173/qr}
   jwt:
     # Must be at least 32 characters for HS256; override via JWT_SECRET in production
     secret: ${JWT_SECRET:kafeflow-dev-secret-key-change-me-in-production-2026}
