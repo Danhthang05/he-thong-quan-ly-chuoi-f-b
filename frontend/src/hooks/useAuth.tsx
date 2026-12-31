@@ -1,14 +1,18 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { apiFetch, clearStoredAuth, getStoredToken, getStoredUserJson, setStoredAuth } from '../api/client';
-import { AuthUser, RegisterPayload, Role } from '../types/api';
+import { AuthUser, Permission, RegisterPayload, Role } from '../types/api';
+import { getEffectivePermissions } from '../utils/rbac';
 
 interface AuthContextValue {
   user: AuthUser | null;
   token: string | null;
+  permissions: Permission[];
   login: (username: string, password: string) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
   logout: () => void;
   hasAnyRole: (roles: Role[]) => boolean;
+  hasPermission: (permission: Permission) => boolean;
+  hasAnyPermission: (permissions: Permission[]) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -61,13 +65,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const permissions = useMemo<Permission[]>(() => {
+    if (!user) return [];
+    return getEffectivePermissions(user.role, user.permissions);
+  }, [user]);
+
   const hasAnyRole = (roles: Role[]) => {
     if (!user) return false;
     return roles.includes(user.role);
   };
 
+  const hasPermission = (permission: Permission) => {
+    return permissions.includes(permission);
+  };
+
+  const hasAnyPermission = (required: Permission[]) => {
+    return required.some((p) => permissions.includes(p));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, hasAnyRole }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        permissions,
+        login,
+        register,
+        logout,
+        hasAnyRole,
+        hasPermission,
+        hasAnyPermission,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

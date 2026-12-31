@@ -22,7 +22,7 @@ public class PaymentController {
     }
 
     @PostMapping("/sessions/{sessionId}/payments")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('PAYMENT_MANAGE')")
     @Operation(summary = "Initiate CASH or VIETQR payment for an active session")
     public ApiResponse<PaymentResponse> initiate(
             @PathVariable Long sessionId,
@@ -32,7 +32,7 @@ public class PaymentController {
     }
 
     @PostMapping("/payments/{paymentId}/confirm-cash")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('PAYMENT_MANAGE')")
     @Operation(summary = "Confirm cash payment, close session, and release table")
     public ApiResponse<PaymentResponse> confirmCash(@PathVariable Long paymentId) {
         return ApiResponse.ok("Cash payment confirmed", paymentService.confirmCashPayment(paymentId));

@@ -2,6 +2,8 @@ package com.fnb.pos.auth.dto;
 
 import com.fnb.pos.user.entity.Role;
 
+import java.util.List;
+
 public record LoginResponse(
         String accessToken,
         String tokenType,
@@ -11,6 +13,7 @@ public record LoginResponse(
         Role role,
         Long branchId,
         String branchCode,
-        String branchName
+        String branchName,
+        List<String> permissions
 ) {
 }

@@ -1,4 +1,22 @@
 export type Role = 'SUPER_ADMIN' | 'BRANCH_MANAGER' | 'CASHIER' | 'KITCHEN_STAFF';
+export type Permission =
+  | 'REPORT_VIEW'
+  | 'BRANCH_VIEW'
+  | 'BRANCH_MANAGE'
+  | 'TABLE_VIEW'
+  | 'TABLE_MANAGE'
+  | 'TABLE_QR_ROTATE'
+  | 'MENU_VIEW'
+  | 'MENU_MANAGE'
+  | 'BRANCH_MENU_MANAGE'
+  | 'SESSION_VIEW'
+  | 'SESSION_MANAGE'
+  | 'ORDER_VIEW'
+  | 'ORDER_STATUS_UPDATE'
+  | 'PAYMENT_MANAGE'
+  | 'USER_VIEW'
+  | 'USER_MANAGE'
+  | 'RBAC_VIEW';
 export type TableStatus = 'EMPTY' | 'OCCUPIED' | 'RESERVED';
 export type SessionStatus = 'OPEN' | 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED';
 export type OrderStatus = 'PENDING' | 'COOKING' | 'DONE' | 'CANCELLED';
@@ -34,6 +52,25 @@ export interface AuthUser {
   branchId: number | null;
   branchCode: string | null;
   branchName: string | null;
+  permissions?: Permission[];
+}
+
+export interface RbacPermissionInfo {
+  code: Permission;
+  group: string;
+  label: string;
+}
+
+export interface RbacRoleMatrixItem {
+  role: Role;
+  displayName: string;
+  description: string;
+  permissions: Permission[];
+}
+
+export interface RbacMatrixResponse {
+  permissions: RbacPermissionInfo[];
+  roles: RbacRoleMatrixItem[];
 }
 
 export interface RegisterPayload {
@@ -57,8 +94,11 @@ export interface Branch {
 export interface DiningTable {
   id: number;
   branchId: number;
+  branchCode?: string;
   branchName?: string;
-  tableNumber: string;
+  tableCode?: string;
+  tableName?: string;
+  tableNumber?: string;
   capacity: number;
   status: TableStatus;
   qrSecret: string;
@@ -70,21 +110,26 @@ export interface DiningTable {
 export interface Category {
   id: number;
   name: string;
+  slug?: string;
   sortOrder: number;
   active: boolean;
 }
 
 export interface ModifierOption {
   code?: string;
-  name: string;
+  label?: string;
+  name?: string;
   priceDelta: number;
+  defaultSelected?: boolean;
 }
 
 export interface ModifierGroup {
   code?: string;
   name: string;
   required: boolean;
-  multiSelect: boolean;
+  minSelect?: number;
+  maxSelect?: number;
+  multiSelect?: boolean;
   options: ModifierOption[];
 }
 
@@ -92,18 +137,28 @@ export interface MenuItem {
   id: number;
   categoryId: number;
   categoryName?: string;
+  sku?: string;
   name: string;
   description?: string;
   basePrice: number;
   imageUrl?: string;
   available: boolean;
+  sortOrder?: number;
   modifiersConfig: ModifierGroup[];
+  ingredients?: string | null;
+  spices?: string | null;
+  allergens?: string | null;
+  calories?: number | null;
+  prepTimeMinutes?: number | null;
+  spicyLevel?: number;
 }
 
 export interface BranchMenuItem {
+  branchId?: number;
   menuItemId: number;
   categoryId: number;
   categoryName?: string;
+  sku?: string;
   name: string;
   description?: string;
   basePrice: number;
@@ -115,15 +170,25 @@ export interface BranchMenuItem {
   effectiveAvailable?: boolean;
   priceOverride: number | null;
   modifiersConfig: ModifierGroup[];
+  ingredients?: string | null;
+  spices?: string | null;
+  allergens?: string | null;
+  calories?: number | null;
+  prepTimeMinutes?: number | null;
+  spicyLevel?: number;
 }
 
 export interface QrResolveResponse {
   tableId: number;
-  tableNumber: string;
+  tableCode?: string;
+  tableName?: string;
+  tableNumber?: string;
   branchId: number;
+  branchCode?: string;
   branchName: string;
-  tableStatus: TableStatus;
-  hasActiveSession: boolean;
+  tableStatus?: TableStatus;
+  sessionOpen?: boolean;
+  hasActiveSession?: boolean;
   sessionToken: string | null;
   sessionStatus: SessionStatus | null;
 }
@@ -173,14 +238,19 @@ export interface Order {
 export interface TableSession {
   id: number;
   tableId: number;
-  tableNumber: string;
+  tableCode?: string;
+  tableName?: string;
+  tableNumber?: string;
   branchId: number;
+  branchCode?: string;
   branchName: string;
   sessionToken: string;
   status: SessionStatus;
   guestCount: number;
-  totalAmount: number;
+  runningTotal?: number;
+  totalAmount?: number;
   openedAt: string;
+  expiresAt?: string;
   closedAt?: string;
   orders: Order[];
 }
@@ -189,12 +259,15 @@ export interface Payment {
   id: number;
   sessionId: number;
   branchId: number;
-  tableNumber: string;
+  tableCode?: string;
+  tableName?: string;
+  tableNumber?: string;
   paymentReference: string;
   paymentMethod: PaymentMethod;
   expectedAmount: number;
   paidAmount: number;
   status: PaymentStatus;
+  vietqrImageUrl?: string;
   vietqrPayload?: string;
   bankName?: string;
   accountNo?: string;
@@ -216,13 +289,13 @@ export interface StaffUser {
 
 export interface RevenueSummary {
   branchId: number | null;
-  fromDate: string;
-  toDate: string;
+  fromDate?: string;
+  toDate?: string;
   totalRevenue: number;
   paidPaymentsCount: number;
-  averageBillValue: number;
-  cashRevenue: number;
-  vietqrRevenue: number;
+  averageBillValue?: number;
+  cashRevenue?: number;
+  vietqrRevenue?: number;
 }
 
 export interface DailyRevenuePoint {
@@ -236,4 +309,29 @@ export interface TopSellingItem {
   itemName: string;
   totalQuantity: number;
   totalRevenue: number;
+}
+
+export interface StaffCallAlert {
+  sessionId: number;
+  sessionToken: string;
+  tableId: number;
+  tableCode: string;
+  tableName: string;
+  reason: string;
+  requestedAt: string;
+}
+
+export function getTableDisplay(obj?: { tableCode?: string; tableName?: string; tableNumber?: string } | null): string {
+  if (!obj) return 'Bàn';
+  return obj.tableName || obj.tableNumber || obj.tableCode || 'Bàn';
+}
+
+export function getSessionTotal(session?: TableSession | null): number {
+  if (!session) return 0;
+  return session.runningTotal ?? session.totalAmount ?? 0;
+}
+
+export function getPaymentQrUrl(payment?: Payment | null): string | undefined {
+  if (!payment) return undefined;
+  return payment.vietqrImageUrl || payment.vietqrPayload;
 }

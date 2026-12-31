@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, UserPlus, ArrowLeft } from 'lucide-react';
+import { LogIn, UserPlus, ArrowLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { apiFetch } from '../api/client';
-import { Branch } from '../types/api';
-import { HeroBowlDecoration } from '../components/FoodIcon';
+import { Branch, Role } from '../types/api';
+import { APP_IMAGES } from '../utils/foodImages';
+import { ROLE_META } from '../utils/rbac';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Super Admin', user: 'admin', pass: 'admin123', badge: 'bg-kf-plum text-kf-amber' },
-  { label: 'Quản lý HN', user: 'manager_hn', pass: 'staff123', badge: 'bg-kf-orange text-white' },
-  { label: 'Thu ngân HN', user: 'cashier_hn', pass: 'staff123', badge: 'bg-kf-green text-white' },
-  { label: 'Bếp HN', user: 'kitchen_hn', pass: 'staff123', badge: 'bg-kf-crimson text-white' },
+const DEMO_ACCOUNTS: { role: Role; user: string; pass: string }[] = [
+  { role: 'SUPER_ADMIN', user: 'admin', pass: 'admin123' },
+  { role: 'BRANCH_MANAGER', user: 'manager_hn', pass: 'staff123' },
+  { role: 'CASHIER', user: 'cashier_hn', pass: 'staff123' },
+  { role: 'KITCHEN_STAFF', user: 'kitchen_hn', pass: 'staff123' },
 ];
 
 type Mode = 'login' | 'register';
@@ -122,21 +123,49 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-kf-cream flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-lift overflow-hidden grid md:grid-cols-5">
-        {/* Left brand panel */}
-        <div className="hidden md:flex md:col-span-2 bg-kf-plum text-white p-8 flex-col justify-between relative overflow-hidden">
-          <div>
-            <span className="text-3xl font-extrabold text-kf-amber tracking-tight">KafeFlow</span>
-            <p className="text-sm text-white/80 mt-2">
-              Hệ thống quản lý chuỗi F&amp;B, Thu ngân POS, Bếp KDS và Đặt món qua QR.
+      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-lift overflow-hidden grid md:grid-cols-5">
+        {/* Left brand panel with realistic cafe ambiance photo */}
+        <div className="hidden md:flex md:col-span-2 text-white p-8 flex-col justify-between relative overflow-hidden">
+          <img
+            src={APP_IMAGES.heroRestaurant}
+            alt="KafeFlow không gian quán"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-kf-plum/90 via-kf-plum/80 to-kf-plum/95" />
+
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 mb-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-kf-amber to-kf-orange text-kf-plum font-black flex items-center justify-center shadow-sm">
+                KF
+              </div>
+              <span className="text-2xl font-extrabold text-kf-amber tracking-tight">KafeFlow</span>
+            </div>
+            <p className="text-sm text-white/90 leading-relaxed">
+              Hệ thống quản lý chuỗi F&amp;B tích hợp Thu ngân POS, Bếp KDS và Đặt món qua QR thời gian thực.
             </p>
-            <div className="mt-6 space-y-2 text-xs text-white/75">
-              <div>• Dữ liệu lưu trữ trực tiếp trên PostgreSQL</div>
-              <div>• Mật khẩu mã hóa an toàn bằng BCrypt</div>
-              <div>• Xác thực phân quyền bằng JWT</div>
+          </div>
+
+          <div className="relative z-10 space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-kf-amber">
+                <ShieldCheck className="w-4 h-4" /> Vận hành đồng bộ thời gian thực
+              </div>
+              <ul className="space-y-1.5 text-xs text-white/85">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-kf-amber shrink-0" />
+                  Đặt món qua QR &amp; đồng bộ ngay xuống bếp
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-kf-amber shrink-0" />
+                  Thanh toán tiền mặt &amp; mã VietQR động
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-kf-amber shrink-0" />
+                  Quản lý đa chi nhánh &amp; báo cáo doanh thu
+                </li>
+              </ul>
             </div>
           </div>
-          <HeroBowlDecoration className="w-64 h-52 -mb-10 -mr-10 self-end opacity-90" />
         </div>
 
         {/* Right auth form */}
@@ -158,7 +187,7 @@ export const LoginPage: React.FC = () => {
             <p className="text-sm text-kf-muted mt-1">
               {mode === 'login'
                 ? 'Dành cho Nhân viên (POS/KDS) và Quản trị viên'
-                : 'Tạo tài khoản nhân viên mới (dữ liệu được lưu vào PostgreSQL)'}
+                : 'Tạo tài khoản nhân viên mới (lưu trực tiếp vào PostgreSQL)'}
             </p>
           </div>
 
@@ -243,24 +272,29 @@ export const LoginPage: React.FC = () => {
               </p>
 
               <div className="mt-5 pt-5 border-t border-kf-creamDeep">
-                <p className="text-xs font-bold text-kf-muted mb-3">Tài khoản mẫu (profile dev):</p>
+                <p className="text-xs font-bold text-kf-muted mb-3">
+                  Chọn nhanh tài khoản mẫu (profile dev):
+                </p>
                 <div className="grid grid-cols-2 gap-2.5">
-                  {DEMO_ACCOUNTS.map((acc) => (
-                    <button
-                      key={acc.user}
-                      type="button"
-                      onClick={() => {
-                        setUsername(acc.user);
-                        setPassword(acc.pass);
-                      }}
-                      className="text-left px-3 py-2.5 rounded-xl bg-kf-cream/60 hover:bg-kf-cream border border-kf-creamDeep transition"
-                    >
-                      <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 ${acc.badge}`}>
-                        {acc.label}
-                      </span>
-                      <div className="text-xs font-mono font-semibold text-kf-ink">{acc.user}</div>
-                    </button>
-                  ))}
+                  {DEMO_ACCOUNTS.map((acc) => {
+                    const meta = ROLE_META[acc.role];
+                    return (
+                      <button
+                        key={acc.user}
+                        type="button"
+                        onClick={() => {
+                          setUsername(acc.user);
+                          setPassword(acc.pass);
+                        }}
+                        className="text-left px-3 py-2.5 rounded-xl bg-kf-cream/60 hover:bg-kf-cream border border-kf-creamDeep hover:border-kf-orange/50 transition"
+                      >
+                        <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 ${meta.badgeClass}`}>
+                          {meta.shortLabel}
+                        </span>
+                        <div className="text-xs font-mono font-semibold text-kf-ink">{acc.user}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </>

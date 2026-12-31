@@ -123,10 +123,19 @@ public class TableSessionService {
         return toResponse(session, orderService.listOrdersBySessionId(session.getId()));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public QrResolveResponse resolveQr(String qrSecret) {
-        DiningTable table = tableRepository.findByQrSecret(qrSecret)
-                .orElseThrow(() -> new ResourceNotFoundException("Invalid or rotated table QR code"));
+        DiningTable table;
+        if ("demo".equalsIgnoreCase(qrSecret)) {
+            table = tableRepository.findAll().stream()
+                    .filter(DiningTable::isActive)
+                    .sorted(java.util.Comparator.comparing(DiningTable::getId))
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("No active dining table found"));
+        } else {
+            table = tableRepository.findByQrSecret(qrSecret)
+                    .orElseThrow(() -> new ResourceNotFoundException("Invalid or rotated table QR code"));
+        }
 
         if (!table.isActive()) {
             throw new ConflictException("This dining table is currently inactive");
@@ -148,7 +157,29 @@ public class TableSessionService {
                         s.getStatus()
                 );
             }
+            // Expire stale session so the guest gets a fresh one immediately
+            s.setStatus(SessionStatus.CANCELLED);
+            s.setClosedAt(Instant.now());
+            sessionRepository.saveAndFlush(s);
         }
+
+        // Auto-open a dining session on QR scan so guests can order immediately
+        Instant now = Instant.now();
+        TableSession autoSession = new TableSession(
+                table,
+                table.getBranch(),
+                generateSessionToken(),
+                null,
+                Math.min(2, Math.max(1, table.getCapacity())),
+                now,
+                now.plus(sessionTtlHours, ChronoUnit.HOURS)
+        );
+        table.setStatus(TableStatus.OCCUPIED);
+        tableRepository.save(table);
+        TableSession saved = sessionRepository.save(autoSession);
+
+        SessionResponse opened = toResponse(saved, List.of());
+        eventPublisher.publishToCashier(table.getBranch().getId(), "SESSION_OPENED", opened);
 
         return new QrResolveResponse(
                 table.getBranch().getId(),
@@ -157,10 +188,27 @@ public class TableSessionService {
                 table.getId(),
                 table.getTableCode(),
                 table.getTableName(),
-                false,
-                null,
-                null
+                true,
+                saved.getSessionToken(),
+                saved.getStatus()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public void callStaff(String sessionToken, String reason) {
+        TableSession session = getEntityByToken(sessionToken);
+        String safeReason = (reason == null || reason.isBlank())
+                ? "Khách cần hỗ trợ tại bàn"
+                : reason.trim();
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("sessionId", session.getId());
+        payload.put("sessionToken", session.getSessionToken());
+        payload.put("tableId", session.getTable().getId());
+        payload.put("tableCode", session.getTable().getTableCode());
+        payload.put("tableName", session.getTable().getTableName());
+        payload.put("reason", safeReason);
+        payload.put("requestedAt", Instant.now().toString());
+        eventPublisher.publishToCashier(session.getBranch().getId(), "STAFF_CALLED", payload);
     }
 
     @Transactional

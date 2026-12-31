@@ -52,6 +52,12 @@ public class MenuItemService {
                 modifiers,
                 request.sortOrder() == null ? 0 : request.sortOrder()
         );
+        item.setIngredients(trimOrNull(request.ingredients()));
+        item.setSpices(trimOrNull(request.spices()));
+        item.setAllergens(trimOrNull(request.allergens()));
+        item.setCalories(request.calories());
+        item.setPrepTimeMinutes(request.prepTimeMinutes());
+        item.setSpicyLevel(request.spicyLevel() == null ? 0 : request.spicyLevel());
         return MenuMapper.toMenuItemResponse(menuItemRepository.save(item));
     }
 
@@ -94,6 +100,12 @@ public class MenuItemService {
         item.setModifiersConfig(modifiers);
         item.setAvailable(request.available());
         item.setSortOrder(request.sortOrder());
+        item.setIngredients(trimOrNull(request.ingredients()));
+        item.setSpices(trimOrNull(request.spices()));
+        item.setAllergens(trimOrNull(request.allergens()));
+        item.setCalories(request.calories());
+        item.setPrepTimeMinutes(request.prepTimeMinutes());
+        item.setSpicyLevel(request.spicyLevel() == null ? 0 : request.spicyLevel());
 
         return MenuMapper.toMenuItemResponse(menuItemRepository.save(item));
     }

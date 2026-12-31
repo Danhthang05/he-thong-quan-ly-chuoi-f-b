@@ -24,7 +24,7 @@ public class OrderController {
     }
 
     @GetMapping("/branches/{branchId}/kitchen/orders")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('ORDER_VIEW')")
     @Operation(summary = "List active KDS orders for a branch")
     public ApiResponse<List<OrderResponse>> listKitchenOrders(
             @PathVariable Long branchId,
@@ -34,7 +34,7 @@ public class OrderController {
     }
 
     @PatchMapping("/orders/{orderId}/status")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('ORDER_STATUS_UPDATE')")
     @Operation(summary = "Update order status (broadcasts real-time update to KDS, Cashier, and Customer)")
     public ApiResponse<OrderResponse> updateOrderStatus(
             @PathVariable Long orderId,
@@ -44,7 +44,7 @@ public class OrderController {
     }
 
     @PatchMapping("/order-items/{itemId}/status")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('ORDER_STATUS_UPDATE')")
     @Operation(summary = "Update single order item status (auto-derives parent order status)")
     public ApiResponse<OrderResponse> updateOrderItemStatus(
             @PathVariable Long itemId,

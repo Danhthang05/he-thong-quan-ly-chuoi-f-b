@@ -18,6 +18,12 @@ public record MenuItemResponse(
         boolean available,
         int sortOrder,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String ingredients,
+        String spices,
+        String allergens,
+        Integer calories,
+        Integer prepTimeMinutes,
+        int spicyLevel
 ) {
 }

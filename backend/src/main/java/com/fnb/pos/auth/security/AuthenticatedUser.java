@@ -1,11 +1,13 @@
 package com.fnb.pos.auth.security;
 
+import com.fnb.pos.user.entity.Permission;
 import com.fnb.pos.user.entity.Role;
 import com.fnb.pos.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -85,9 +87,21 @@ public class AuthenticatedUser implements UserDetails {
         return isSuperAdmin() || (branchId != null && branchId.equals(targetBranchId));
     }
 
+    public List<String> getPermissionNames() {
+        return role.getPermissions().stream()
+                .map(Permission::name)
+                .sorted()
+                .toList();
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        for (Permission permission : role.getPermissions()) {
+            authorities.add(new SimpleGrantedAuthority(permission.name()));
+        }
+        return authorities;
     }
 
     @Override

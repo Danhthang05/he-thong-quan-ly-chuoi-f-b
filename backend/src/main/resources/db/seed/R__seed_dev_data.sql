@@ -44,7 +44,7 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO menu_items (category_id, sku, name, description, base_price, image_url, modifiers_config, is_available, sort_order)
 SELECT c.id, v.sku, v.name, v.description, v.base_price, v.image_url, v.modifiers_config::jsonb, TRUE, v.sort_order
 FROM (VALUES
-    ('ca-phe', 'CF-SUA-DA', 'Cà phê sữa đá', 'Cà phê Robusta pha phin kết hợp sữa đặc béo ngậy', 35000, 'https://placehold.co/600x400?text=Ca+Phe+Sua+Da',
+    ('ca-phe', 'CF-SUA-DA', 'Cà phê sữa đá', 'Cà phê Robusta pha phin kết hợp sữa đặc béo ngậy', 35000, '/images/ca-phe-sua-da.jpg',
      '[
         {"code":"size","name":"Chọn size","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"S","label":"Size S (Nhỏ)","priceDelta":0,"defaultSelected":true},
@@ -63,7 +63,7 @@ FROM (VALUES
           {"code":"SEPARATE","label":"Đá riêng","priceDelta":0,"defaultSelected":false}
         ]}
       ]', 1),
-    ('ca-phe', 'CF-BAC-XIU', 'Bạc xỉu kem muối', 'Cà phê nhẹ, sữa tươi béo và lớp kem muối biển', 42000, 'https://placehold.co/600x400?text=Bac+Xiu',
+    ('ca-phe', 'CF-BAC-XIU', 'Bạc xỉu kem muối', 'Cà phê nhẹ, sữa tươi béo và lớp kem muối biển', 42000, '/images/ca-phe-sua-da.jpg',
      '[
         {"code":"size","name":"Chọn size","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"M","label":"Size M","priceDelta":0,"defaultSelected":true},
@@ -74,7 +74,7 @@ FROM (VALUES
           {"code":"SHOT_ESPRESSO","label":"Thêm 1 shot Espresso","priceDelta":12000,"defaultSelected":false}
         ]}
       ]', 2),
-    ('tra-va-tra-sua', 'TR-DAO-CAM-SA', 'Trà đào cam sả', 'Trà đen ủ lạnh cùng đào miếng giòn, cam vàng và sả tươi', 45000, 'https://placehold.co/600x400?text=Tra+Dao+Cam+Sa',
+    ('tra-va-tra-sua', 'TR-DAO-CAM-SA', 'Trà đào cam sả', 'Trà đen ủ lạnh cùng đào miếng giòn, cam vàng và sả tươi', 45000, '/images/tra-dao-cam-sa.jpg',
      '[
         {"code":"size","name":"Chọn size","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"M","label":"Size M","priceDelta":0,"defaultSelected":true},
@@ -91,7 +91,7 @@ FROM (VALUES
           {"code":"TRAN_CHAU_TRANG","label":"Trân châu trắng","priceDelta":10000,"defaultSelected":false}
         ]}
       ]', 1),
-    ('tra-va-tra-sua', 'TS-OLONG-NUONG', 'Trà sữa Ô long nướng', 'Trà ô long rang đậm thơm kết hợp sữa tươi', 49000, 'https://placehold.co/600x400?text=Tra+Sua+OLong',
+    ('tra-va-tra-sua', 'TS-OLONG-NUONG', 'Trà sữa Ô long nướng', 'Trà ô long rang đậm thơm kết hợp sữa tươi', 49000, '/images/tra-dao-cam-sa.jpg',
      '[
         {"code":"size","name":"Chọn size","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"M","label":"Size M","priceDelta":0,"defaultSelected":true},
@@ -109,15 +109,15 @@ FROM (VALUES
           {"code":"KEM_CHEESE","label":"Kem cheese","priceDelta":15000,"defaultSelected":false}
         ]}
       ]', 2),
-    ('banh-ngot', 'BN-CROISSANT', 'Croissant bơ Pháp', 'Bánh sừng bò ngàn lớp giòn rụm dùng kèm bơ', 38000, 'https://placehold.co/600x400?text=Croissant',
+    ('banh-ngot', 'BN-CROISSANT', 'Croissant bơ Pháp', 'Bánh sừng bò ngàn lớp giòn rụm dùng kèm bơ', 38000, '/images/bakery-pastry.jpg',
      '[
         {"code":"serve","name":"Cách phục vụ","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"WARM","label":"Hâm nóng","priceDelta":0,"defaultSelected":true},
           {"code":"NORMAL","label":"Nhiệt độ phòng","priceDelta":0,"defaultSelected":false}
         ]}
       ]', 1),
-    ('banh-ngot', 'BN-TIRAMISU', 'Tiramisu cacao', 'Bánh mousse mascarpone vị espresso nhẹ', 55000, 'https://placehold.co/600x400?text=Tiramisu', '[]', 2),
-    ('do-an-nhe', 'AN-KHOAI-TAY', 'Khoai tây chiên phô mai', 'Khoai tây chiên giòn lắc bột phô mai', 45000, 'https://placehold.co/600x400?text=Khoai+Tay+Chien',
+    ('banh-ngot', 'BN-TIRAMISU', 'Tiramisu cacao', 'Bánh mousse mascarpone vị espresso nhẹ', 55000, '/images/bakery-pastry.jpg', '[]', 2),
+    ('do-an-nhe', 'AN-KHOAI-TAY', 'Khoai tây chiên phô mai', 'Khoai tây chiên giòn lắc bột phô mai', 45000, '/images/bakery-pastry.jpg',
      '[
         {"code":"sauce","name":"Sốt chấm","required":false,"minSelect":0,"maxSelect":2,"options":[
           {"code":"CHILI","label":"Tương ớt","priceDelta":0,"defaultSelected":true},
@@ -125,7 +125,7 @@ FROM (VALUES
           {"code":"CHEESE_SAUCE","label":"Sốt phô mai thêm","priceDelta":8000,"defaultSelected":false}
         ]}
       ]', 1),
-    ('do-an-nhe', 'AN-GA-RAN', 'Gà viên giòn cay', 'Gà viên chiên giòn phù hợp ăn kèm đồ uống', 59000, 'https://placehold.co/600x400?text=Ga+Vien+Gion', '[]', 2)
+    ('do-an-nhe', 'AN-GA-RAN', 'Gà viên giòn cay', 'Gà viên chiên giòn phù hợp ăn kèm đồ uống', 59000, '/images/com-tam.jpg', '[]', 2)
 ) AS v(category_slug, sku, name, description, base_price, image_url, modifiers_config, sort_order)
 JOIN categories c ON c.slug = v.category_slug
 ON CONFLICT (sku) DO NOTHING;
@@ -135,7 +135,7 @@ INSERT INTO menu_items (category_id, sku, name, description, base_price, image_u
 SELECT c.id, v.sku, v.name, v.description, v.base_price, v.image_url, v.modifiers_config::jsonb, TRUE, v.sort_order
 FROM (VALUES
     ('pho-va-bun', 'PHO-BO-TAI-NAM', 'Phở bò tái nạm', 'Nước dùng xương bò hầm 12 tiếng, thịt tái mềm và nạm giòn', 55000,
-     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '/images/pho-bo.jpg',
      '[
         {"code":"size","name":"Cỡ tô","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"NORMAL","label":"Tô thường","priceDelta":0,"defaultSelected":true},
@@ -148,7 +148,7 @@ FROM (VALUES
         ]}
       ]', 1),
     ('pho-va-bun', 'PHO-GA-LA-CHANH', 'Phở gà lá chanh', 'Thịt gà ta xé phay thơm mùi lá chanh, nước dùng thanh ngọt', 50000,
-     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '/images/pho-bo.jpg',
      '[
         {"code":"part","name":"Chọn phần thịt","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"MIX","label":"Lẫn đùi & lườn","priceDelta":0,"defaultSelected":true},
@@ -161,7 +161,7 @@ FROM (VALUES
         ]}
       ]', 2),
     ('pho-va-bun', 'BUN-BO-HUE', 'Bún bò Huế đặc biệt', 'Nước dùng sả ớt cay nồng, giò heo, chả cua và bò bắp', 60000,
-     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '/images/bun-bo-hue.jpg',
      '[
         {"code":"spice","name":"Độ cay","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"NONE","label":"Không cay","priceDelta":0,"defaultSelected":false},
@@ -175,7 +175,7 @@ FROM (VALUES
         ]}
       ]', 3),
     ('pho-va-bun', 'BUN-CHA-HN', 'Bún chả Hà Nội', 'Chả viên và ba chỉ nướng than hoa, nước mắm chua ngọt đu đủ xanh', 55000,
-     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '/images/bun-bo-hue.jpg',
      '[
         {"code":"topping","name":"Gọi thêm","required":false,"minSelect":0,"maxSelect":2,"options":[
           {"code":"NEM_CUA","label":"Nem cua bể (1 chiếc)","priceDelta":15000,"defaultSelected":false},
@@ -183,7 +183,7 @@ FROM (VALUES
         ]}
       ]', 4),
     ('com', 'COM-TAM-SUON', 'Cơm tấm sườn bì chả', 'Sườn cốt lết nướng mật ong, bì thính, chả trứng hấp và mỡ hành', 58000,
-     'https://images.unsplash.com/photo-1701480253822-1842236c9a97?auto=format&fit=crop&w=800&q=80',
+     '/images/com-tam.jpg',
      '[
         {"code":"topping","name":"Thêm món","required":false,"minSelect":0,"maxSelect":3,"options":[
           {"code":"OP_LA","label":"Trứng ốp la","priceDelta":8000,"defaultSelected":false},
@@ -192,7 +192,7 @@ FROM (VALUES
         ]}
       ]', 1),
     ('com', 'COM-GA-XOI-MO', 'Cơm gà xối mỡ', 'Đùi gà góc tư da giòn rụm, cơm rang tỏi vàng óng ăn kèm đồ chua', 52000,
-     'https://images.unsplash.com/photo-1597345637412-9fd611e758f3?auto=format&fit=crop&w=800&q=80',
+     '/images/com-tam.jpg',
      '[
         {"code":"topping","name":"Thêm món","required":false,"minSelect":0,"maxSelect":2,"options":[
           {"code":"CANH_RONG_BIEN","label":"Chén canh rong biển","priceDelta":10000,"defaultSelected":false},
@@ -200,7 +200,7 @@ FROM (VALUES
         ]}
       ]', 2),
     ('banh-mi-khai-vi', 'BM-THIT-NUONG', 'Bánh mì thịt nướng', 'Bánh mì giòn nóng, thịt heo nướng sả, pate nhà làm và đồ chua', 32000,
-     'https://images.unsplash.com/photo-1563282397-db1ac3a6bf86?auto=format&fit=crop&w=800&q=80',
+     '/images/banh-mi.jpg',
      '[
         {"code":"spice","name":"Độ cay","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"NONE","label":"Không ớt","priceDelta":0,"defaultSelected":false},
@@ -209,7 +209,7 @@ FROM (VALUES
         ]}
       ]', 1),
     ('banh-mi-khai-vi', 'GOI-CUON-TOM', 'Gỏi cuốn tôm thịt', 'Bánh tráng cuốn tôm tươi, thịt luộc, bún và rau sống (3 cuốn)', 38000,
-     'https://images.unsplash.com/photo-1563282397-db1ac3a6bf86?auto=format&fit=crop&w=800&q=80',
+     '/images/goi-cuon.jpg',
      '[
         {"code":"sauce","name":"Nước chấm","required":true,"minSelect":1,"maxSelect":1,"options":[
           {"code":"TUONG_DEN","label":"Tương đen đậu phộng","priceDelta":0,"defaultSelected":true},
@@ -222,11 +222,40 @@ ON CONFLICT (sku) DO UPDATE SET
     image_url = EXCLUDED.image_url,
     description = EXCLUDED.description;
 
--- Update beverage items to use real photo instead of placehold.co
-UPDATE menu_items
-SET image_url = 'https://images.unsplash.com/photo-1743310835057-560495386d45?auto=format&fit=crop&w=800&q=80'
-WHERE sku IN ('CF-SUA-DA', 'CF-BAC-XIU', 'TR-DAO-CAM-SA', 'TS-OLONG-NUONG')
-  AND image_url LIKE 'https://placehold.co%';
+-- Update existing seeded items to use realistic local photography
+UPDATE menu_items SET image_url = '/images/ca-phe-sua-da.jpg' WHERE sku IN ('CF-SUA-DA', 'CF-BAC-XIU');
+UPDATE menu_items SET image_url = '/images/tra-dao-cam-sa.jpg' WHERE sku IN ('TR-DAO-CAM-SA', 'TS-OLONG-NUONG');
+UPDATE menu_items SET image_url = '/images/bakery-pastry.jpg' WHERE sku IN ('BN-CROISSANT', 'BN-TIRAMISU', 'AN-KHOAI-TAY');
+UPDATE menu_items SET image_url = '/images/com-ga.jpg' WHERE sku = 'COM-GA-XOI-MO';
+UPDATE menu_items SET image_url = '/images/ga-vien.jpg' WHERE sku = 'AN-GA-RAN';
+
+-- Populate realistic recipe details (ingredients, spices, allergens, calories, prep time, spicy level)
+UPDATE menu_items SET
+    ingredients = v.ingredients,
+    spices = v.spices,
+    allergens = v.allergens,
+    calories = v.calories,
+    prep_time_minutes = v.prep_time_minutes,
+    spicy_level = v.spicy_level
+FROM (VALUES
+    ('PHO-BO-TAI-NAM', 'Bánh phở tươi, thăn bò tái mềm, nạm bò chín giòn, xương ống bò ninh 12 giờ, hành lá, ngò gai, giá đỗ, chanh tươi', 'Hoa hồi, quế thanh, thảo quả, gừng & hành tím nướng than, nước mắm cốt Phú Quốc, tiêu trắng, ớt tươi', 'Nước mắm cá cơm', 480, 10, 0),
+    ('PHO-GA-LA-CHANH', 'Bánh phở tươi, thịt gà ta xé phay (đùi/lườn), da gà vàng ươm, hành lá, rau mùi, lá chanh thái sợi, hành phi giòn', 'Xương gà hầm ngọt thanh, gừng nướng, hành khô, muối hầm, hạt tiêu sọ, nước mắm nhĩ, chanh ớt', 'Nước mắm cá cơm', 430, 8, 0),
+    ('BUN-BO-HUE', 'Bún sợi to, bắp bò hoa, khoanh giò heo, chả cua Huế, rau muống bào, bắp chuối, rau răm, hành tây', 'Sả cây đập dập, mắm ruốc Huế, ớt sa tế tự thắng, dầu màu điều, gừng, tỏi băm, nước mắm', 'Hải sản (cua, mắm ruốc)', 560, 12, 2),
+    ('BUN-CHA-HN', 'Thịt ba chỉ nướng than hoa, chả viên băm tay, bún rối tươi, đu đủ xanh & cà rốt muối chua, xà lách, tía tô, kinh giới, húng láng', 'Nước mắm pha chua ngọt, tỏi băm, ớt hiểm, đường mật mía, giấm gạo, hạt tiêu xay, hành khô', 'Nước mắm cá cơm', 520, 12, 1),
+    ('COM-TAM-SUON', 'Gạo tấm ST25 đồ tơi, sườn cốt lết heo ướp mật ong nướng than, bì heo trộn thính gạo, chả trứng hấp nấm mèo, dưa leo, đồ chua', 'Sả băm, tỏi, mật ong rừng, dầu hào, nước mắm ngon, mỡ hành béo thơm, ớt tỏi băm', 'Trứng, nước mắm, đậu nành', 690, 14, 1),
+    ('COM-GA-XOI-MO', 'Đùi gà góc tư chiên da giòn rụm, cơm rang tỏi vàng óng, dưa chuột, cà chua, đồ chua cà rốt củ cải, rau răm', 'Tỏi phi thơm, dầu điều, ngũ vị hương, tiêu đen, gừng tươi, tương ớt & nước tương tỏi ớt', 'Đậu nành (nước tương)', 650, 15, 1),
+    ('BM-THIT-NUONG', 'Ổ bánh mì vỏ giòn ruột xốp, thịt vai heo nướng sả mật ong, pate gan heo nhà làm, dưa leo, ngò rí, đồ chua', 'Sả băm, ngũ vị hương, tỏi hành, sốt bơ trứng gà béo, nước tương, ớt tươi thái lát', 'Gluten (bột mì), trứng, đậu nành', 410, 5, 1),
+    ('GOI-CUON-TOM', 'Tôm sú tươi luộc, thịt ba chỉ heo, bún tươi, bánh tráng gạo mỏng, xà lách, hẹ lá, húng quế, giá đỗ', 'Tương đen đậu phộng bùi béo (hoặc nước mắm chua ngọt tỏi ớt), lạc rang giã dập', 'Hải sản (tôm), đậu phộng (nếu dùng tương đen)', 260, 6, 0),
+    ('CF-SUA-DA', 'Cà phê Robusta Đắk Lắk rang mộc pha phin truyền thống, sữa đặc có đường béo ngậy, đá viên tinh khiết', 'Hương vị socola đen & caramel tự nhiên từ hạt cà phê rang vừa, chút muối biển cân bằng vị đắng', 'Sữa (lactose)', 190, 4, 0),
+    ('CF-BAC-XIU', 'Sữa tươi thanh trùng không đường, sữa đặc, espresso Robusta nhẹ nhàng, lớp kem muối biển đánh bông mịn', 'Muối biển tinh khiết, vani tự nhiên, hậu vị cà phê dịu thơm béo ngậy', 'Sữa (lactose)', 240, 4, 0),
+    ('TR-DAO-CAM-SA', 'Trà đen Ceylon ủ lạnh 8 giờ, đào miếng giòn ngọt, lát cam vàng tươi, đá viên sạch', 'Sả tươi đập dập nấu siro đường phèn, tinh dầu vỏ cam tự nhiên, lá bạc hà tươi', 'Không có', 140, 4, 0),
+    ('TS-OLONG-NUONG', 'Trà Ô long Bảo Lộc rang đậm thơm khói nhẹ, sữa tươi thanh trùng, đường nâu hữu cơ', 'Hương trà rang truyền thống, đường nâu caramel béo thanh (tùy chọn kem cheese / trân châu)', 'Sữa (lactose)', 280, 5, 0),
+    ('BN-CROISSANT', 'Bột mì Pháp cao cấp, bơ lạt lên men Anchor ngàn lớp, trứng gà ta, men tươi tự nhiên', 'Hương bơ sữa nướng thơm lừng, lớp vỏ giòn rụm, ruột bánh mềm ẩm dai nhẹ', 'Gluten, sữa, trứng', 320, 3, 0),
+    ('BN-TIRAMISU', 'Phô mai Mascarpone Ý, bánh quy Savoiardi, kem tươi whipping, trứng gà, bột cacao nguyên chất', 'Cà phê espresso đậm vị, hương rượu rum nhẹ (không cồn khi phục vụ trẻ em)', 'Gluten, sữa, trứng', 360, 2, 0),
+    ('AN-KHOAI-TAY', 'Khoai tây Mỹ cắt thanh dày chiên vàng giòn, dầu thực vật mới thay hàng ngày', 'Bột phô mai Cheddar lắc đều, muối biển mịn, kèm tương ớt & tương cà', 'Sữa (bột phô mai)', 390, 7, 0),
+    ('AN-GA-RAN', 'Ức & má đùi gà tươi cắt viên, bột chiên xù giòn rụm, mè trắng rang', 'Ớt bột paprika, tiêu đen, tỏi bột, lá hương thảo nhẹ, kèm sốt cay chua ngọt', 'Gluten, mè (vừng), đậu nành', 440, 8, 2)
+) AS v(sku, ingredients, spices, allergens, calories, prep_time_minutes, spicy_level)
+WHERE menu_items.sku = v.sku;
 
 -- 6. Sample Branch Menu Overrides (demonstrates per-branch sold-out & price override)
 -- HCM-Q1-01 sells Tiramisu as temporarily sold out, and Cà phê sữa đá at 39,000 VND

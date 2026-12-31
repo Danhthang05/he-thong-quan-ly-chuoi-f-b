@@ -27,7 +27,7 @@ public class MenuItemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Create a master menu item (supports flexible JSONB modifiersConfig)")
     public ResponseEntity<ApiResponse<MenuItemResponse>> create(@Valid @RequestBody CreateMenuItemRequest request) {
         MenuItemResponse response = menuItemService.create(request);
@@ -36,7 +36,7 @@ public class MenuItemController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('MENU_VIEW')")
     @Operation(summary = "List master menu items")
     public ApiResponse<List<MenuItemResponse>> list(
             @RequestParam(required = false) Long categoryId,
@@ -46,14 +46,14 @@ public class MenuItemController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('MENU_VIEW')")
     @Operation(summary = "Get menu item by id")
     public ApiResponse<MenuItemResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(menuItemService.getById(id));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Update a master menu item and its JSONB modifiersConfig")
     public ApiResponse<MenuItemResponse> update(
             @PathVariable Long id,
@@ -63,7 +63,7 @@ public class MenuItemController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Mark a master menu item unavailable globally (preserves historical order items)")
     public ApiResponse<MenuItemResponse> markUnavailable(@PathVariable Long id) {
         return ApiResponse.ok("Menu item marked unavailable", menuItemService.markUnavailable(id));

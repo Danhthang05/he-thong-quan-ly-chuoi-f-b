@@ -27,7 +27,7 @@ public class CategoryController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Create a menu category")
     public ResponseEntity<ApiResponse<CategoryResponse>> create(@Valid @RequestBody CreateCategoryRequest request) {
         CategoryResponse response = categoryService.create(request);
@@ -36,21 +36,21 @@ public class CategoryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('MENU_VIEW')")
     @Operation(summary = "List menu categories ordered by sortOrder")
     public ApiResponse<List<CategoryResponse>> list(@RequestParam(defaultValue = "false") boolean activeOnly) {
         return ApiResponse.ok(categoryService.list(activeOnly));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('MENU_VIEW')")
     @Operation(summary = "Get category by id")
     public ApiResponse<CategoryResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(categoryService.getById(id));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Update a menu category")
     public ApiResponse<CategoryResponse> update(
             @PathVariable Long id,
@@ -60,7 +60,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('MENU_MANAGE')")
     @Operation(summary = "Soft-deactivate a menu category")
     public ApiResponse<CategoryResponse> deactivate(@PathVariable Long id) {
         return ApiResponse.ok("Category deactivated successfully", categoryService.deactivate(id));

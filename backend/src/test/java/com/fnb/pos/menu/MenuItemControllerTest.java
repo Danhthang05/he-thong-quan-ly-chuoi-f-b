@@ -53,7 +53,8 @@ class MenuItemControllerTest {
         );
         MenuItemResponse response = new MenuItemResponse(
                 1L, 1L, "Trà & Trà sữa", "TR-DAO", "Trà đào cam sả", "Ngon mát", 45000L, null,
-                modifiers, true, 1, Instant.now(), Instant.now()
+                modifiers, true, 1, Instant.now(), Instant.now(),
+                null, null, null, null, null, 0
         );
         when(menuItemService.create(any(CreateMenuItemRequest.class))).thenReturn(response);
 

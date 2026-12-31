@@ -2,6 +2,7 @@ package com.fnb.pos.menu.dto;
 
 import com.fnb.pos.menu.entity.ModifierGroup;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,6 +37,38 @@ public record CreateMenuItemRequest(
         @Valid
         List<ModifierGroup> modifiersConfig,
 
-        Integer sortOrder
+        Integer sortOrder,
+
+        @Size(max = 1000, message = "Ingredients must be at most 1000 characters")
+        String ingredients,
+
+        @Size(max = 500, message = "Spices must be at most 500 characters")
+        String spices,
+
+        @Size(max = 300, message = "Allergens must be at most 300 characters")
+        String allergens,
+
+        @Min(value = 0, message = "Calories must be non-negative")
+        Integer calories,
+
+        @Min(value = 0, message = "Prep time must be non-negative")
+        Integer prepTimeMinutes,
+
+        @Min(value = 0, message = "Spicy level must be between 0 and 3")
+        @Max(value = 3, message = "Spicy level must be between 0 and 3")
+        Integer spicyLevel
 ) {
+    public CreateMenuItemRequest(
+            Long categoryId,
+            String sku,
+            String name,
+            String description,
+            Long basePrice,
+            String imageUrl,
+            List<ModifierGroup> modifiersConfig,
+            Integer sortOrder
+    ) {
+        this(categoryId, sku, name, description, basePrice, imageUrl, modifiersConfig, sortOrder,
+                null, null, null, null, null, 0);
+    }
 }

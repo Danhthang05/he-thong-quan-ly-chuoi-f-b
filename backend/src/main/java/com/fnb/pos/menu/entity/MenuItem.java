@@ -45,6 +45,24 @@ public class MenuItem extends BaseAuditableEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder = 0;
 
+    @Column(name = "ingredients", length = 1000)
+    private String ingredients;
+
+    @Column(name = "spices", length = 500)
+    private String spices;
+
+    @Column(name = "allergens", length = 300)
+    private String allergens;
+
+    @Column(name = "calories")
+    private Integer calories;
+
+    @Column(name = "prep_time_minutes")
+    private Integer prepTimeMinutes;
+
+    @Column(name = "spicy_level", nullable = false)
+    private int spicyLevel = 0;
+
     public MenuItem() {
     }
 
@@ -147,5 +165,53 @@ public class MenuItem extends BaseAuditableEntity {
 
     public void setSortOrder(int sortOrder) {
         this.sortOrder = sortOrder;
+    }
+
+    public String getIngredients() {
+        return ingredients;
+    }
+
+    public void setIngredients(String ingredients) {
+        this.ingredients = ingredients;
+    }
+
+    public String getSpices() {
+        return spices;
+    }
+
+    public void setSpices(String spices) {
+        this.spices = spices;
+    }
+
+    public String getAllergens() {
+        return allergens;
+    }
+
+    public void setAllergens(String allergens) {
+        this.allergens = allergens;
+    }
+
+    public Integer getCalories() {
+        return calories;
+    }
+
+    public void setCalories(Integer calories) {
+        this.calories = calories;
+    }
+
+    public Integer getPrepTimeMinutes() {
+        return prepTimeMinutes;
+    }
+
+    public void setPrepTimeMinutes(Integer prepTimeMinutes) {
+        this.prepTimeMinutes = prepTimeMinutes;
+    }
+
+    public int getSpicyLevel() {
+        return spicyLevel;
+    }
+
+    public void setSpicyLevel(int spicyLevel) {
+        this.spicyLevel = Math.max(0, Math.min(3, spicyLevel));
     }
 }

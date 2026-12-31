@@ -19,7 +19,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/reports")
-@PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+@PreAuthorize("hasAuthority('REPORT_VIEW')")
 @Tag(name = "3. Admin - Reports", description = "Revenue summary, daily trend, and top-selling items")
 public class ReportController {
 

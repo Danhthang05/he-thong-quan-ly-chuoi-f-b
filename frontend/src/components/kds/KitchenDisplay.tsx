@@ -24,9 +24,10 @@ import {
   UtensilsCrossed,
   Menu,
 } from 'lucide-react';
-import { apiFetch } from '../../api/client';
+import { apiFetch, getStoredToken } from '../../api/client';
 import { BranchMenuItem, Order, OrderItem, OrderStatus } from '../../types/api';
 import { FoodIcon } from '../FoodIcon';
+import { APP_IMAGES } from '../../utils/foodImages';
 
 type KitchenZone = 'all' | 'hot' | 'cold' | 'bar';
 
@@ -251,16 +252,7 @@ export const KitchenDisplay: React.FC<KitchenDisplayProps> = ({ branchId, onOpen
   useEffect(() => {
     if (!branchId) return;
 
-    let token = '';
-    try {
-      const raw = localStorage.getItem('fnb_auth');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        token = parsed.accessToken || parsed.token || '';
-      }
-    } catch {
-      token = '';
-    }
+    const token = getStoredToken() || '';
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const brokerURL = `${protocol}://${window.location.host}/ws`;
@@ -812,6 +804,39 @@ export const KitchenDisplay: React.FC<KitchenDisplayProps> = ({ branchId, onOpen
           >
             Kết nối lại
           </button>
+        </div>
+      )}
+
+      {/* Top Atmospheric Kitchen Header Banner */}
+      {!isFullscreen && (
+        <div className="relative h-24 sm:h-28 overflow-hidden shrink-0">
+          <img
+            src={APP_IMAGES.flowKitchenPos}
+            alt="Khu vực Bếp & Bar KafeFlow"
+            className="w-full h-full object-cover animate-ken-burns"
+          />
+          <div className={`absolute inset-0 ${darkMode ? 'bg-slate-950/80' : 'bg-gradient-to-r from-kf-plum/90 via-kf-plum/70 to-kf-crimson/50'}`} />
+          <div className="absolute inset-0 px-5 flex items-center justify-between text-white">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-kf-amber">
+                Kitchen Display System (KDS)
+              </p>
+              <h2 className="text-lg sm:text-xl font-extrabold leading-tight">
+                Điều phối chế biến thời gian thực
+              </h2>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-white/15 kf-glass border border-white/20">
+                Mới: {kdsNew.length}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-kf-orange/90 text-white">
+                Đang làm: {kdsCooking.length}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-kf-green/90 text-white">
+                Sẵn sàng: {kdsReady.length}
+              </span>
+            </div>
+          </div>
         </div>
       )}
 

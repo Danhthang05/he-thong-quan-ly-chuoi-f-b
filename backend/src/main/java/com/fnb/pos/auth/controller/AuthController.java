@@ -69,7 +69,8 @@ public class AuthController {
                 user.getRole(),
                 user.getBranchId(),
                 user.getBranchCode(),
-                user.getBranchName()
+                user.getBranchName(),
+                user.getPermissionNames()
         ));
     }
 
@@ -120,7 +121,8 @@ public class AuthController {
                         authUser.getRole(),
                         authUser.getBranchId(),
                         authUser.getBranchCode(),
-                        authUser.getBranchName()
+                        authUser.getBranchName(),
+                        authUser.getPermissionNames()
                 )));
     }
 
@@ -137,7 +139,8 @@ public class AuthController {
                 user.getRole(),
                 user.getBranchId(),
                 user.getBranchCode(),
-                user.getBranchName()
+                user.getBranchName(),
+                user.getPermissionNames()
         ));
     }
 }

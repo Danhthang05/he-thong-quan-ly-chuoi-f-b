@@ -26,7 +26,7 @@ public class BranchMenuController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('MENU_VIEW')")
     @Operation(summary = "Get effective menu for a specific branch (merges master menu with branch overrides)")
     public ApiResponse<List<BranchMenuItemResponse>> getEffectiveMenu(
             @PathVariable Long branchId,
@@ -38,7 +38,7 @@ public class BranchMenuController {
     }
 
     @PutMapping("/{menuItemId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+    @PreAuthorize("hasAuthority('BRANCH_MENU_MANAGE')")
     @Operation(summary = "Set or update per-branch availability and optional price override for a menu item")
     public ApiResponse<BranchMenuItemResponse> upsertOverride(
             @PathVariable Long branchId,
@@ -53,7 +53,7 @@ public class BranchMenuController {
     }
 
     @PatchMapping("/{menuItemId}/availability")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('BRANCH_MENU_MANAGE')")
     @Operation(summary = "Toggle item sold-out/available status at a branch (used by Kitchen/KDS)")
     public ApiResponse<BranchMenuItemResponse> updateAvailability(
             @PathVariable Long branchId,

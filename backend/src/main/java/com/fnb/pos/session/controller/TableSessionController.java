@@ -26,7 +26,7 @@ public class TableSessionController {
     }
 
     @PostMapping("/tables/{tableId}/sessions")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('SESSION_MANAGE')")
     @Operation(summary = "Open a new dining session for a table (generates dynamic sessionToken)")
     public ResponseEntity<ApiResponse<SessionResponse>> openSession(
             @PathVariable Long tableId,
@@ -37,21 +37,21 @@ public class TableSessionController {
     }
 
     @GetMapping("/branches/{branchId}/sessions/active")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('SESSION_VIEW')")
     @Operation(summary = "List active (OPEN / PENDING_PAYMENT) sessions for a branch")
     public ApiResponse<List<SessionResponse>> listActive(@PathVariable Long branchId) {
         return ApiResponse.ok(sessionService.listActiveByBranch(branchId));
     }
 
     @GetMapping("/sessions/{sessionId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('SESSION_VIEW')")
     @Operation(summary = "Get session details with all order rounds")
     public ApiResponse<SessionResponse> getById(@PathVariable Long sessionId) {
         return ApiResponse.ok(sessionService.getById(sessionId));
     }
 
     @PostMapping("/sessions/{sessionId}/cancel")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('SESSION_MANAGE')")
     @Operation(summary = "Cancel an unpaid session and release the table")
     public ApiResponse<SessionResponse> cancel(@PathVariable Long sessionId) {
         return ApiResponse.ok("Session cancelled", sessionService.cancelSession(sessionId));

@@ -41,7 +41,13 @@ public final class MenuMapper {
                 item.isAvailable(),
                 item.getSortOrder(),
                 item.getCreatedAt(),
-                item.getUpdatedAt()
+                item.getUpdatedAt(),
+                item.getIngredients(),
+                item.getSpices(),
+                item.getAllergens(),
+                item.getCalories(),
+                item.getPrepTimeMinutes(),
+                item.getSpicyLevel()
         );
     }
 
@@ -70,7 +76,13 @@ public final class MenuMapper {
                 item.isAvailable(),
                 branchAvailable,
                 effectiveAvailable,
-                item.getModifiersConfig() == null ? List.of() : List.copyOf(item.getModifiersConfig())
+                item.getModifiersConfig() == null ? List.of() : List.copyOf(item.getModifiersConfig()),
+                item.getIngredients(),
+                item.getSpices(),
+                item.getAllergens(),
+                item.getCalories(),
+                item.getPrepTimeMinutes(),
+                item.getSpicyLevel()
         );
     }
 }

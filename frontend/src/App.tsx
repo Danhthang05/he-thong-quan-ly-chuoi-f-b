@@ -32,7 +32,10 @@ export function App() {
             <Route
               path="/staff/*"
               element={
-                <ProtectedRoute allowedRoles={['CASHIER', 'KITCHEN_STAFF', 'BRANCH_MANAGER', 'SUPER_ADMIN']}>
+                <ProtectedRoute
+                  allowedRoles={['CASHIER', 'KITCHEN_STAFF', 'BRANCH_MANAGER', 'SUPER_ADMIN']}
+                  requiredPermissions={['ORDER_VIEW', 'SESSION_VIEW']}
+                >
                   <StaffPosPage />
                 </ProtectedRoute>
               }
@@ -42,7 +45,10 @@ export function App() {
             <Route
               path="/admin/*"
               element={
-                <ProtectedRoute allowedRoles={['SUPER_ADMIN', 'BRANCH_MANAGER']}>
+                <ProtectedRoute
+                  allowedRoles={['SUPER_ADMIN', 'BRANCH_MANAGER']}
+                  requiredPermissions={['REPORT_VIEW', 'USER_VIEW']}
+                >
                   <AdminDashboardPage />
                 </ProtectedRoute>
               }

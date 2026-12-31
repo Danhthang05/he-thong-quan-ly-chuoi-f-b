@@ -30,7 +30,7 @@ public class DiningTableController {
     }
 
     @PostMapping("/branches/{branchId}/tables")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+    @PreAuthorize("hasAuthority('TABLE_MANAGE')")
     @Operation(summary = "Create a dining table in a branch")
     public ResponseEntity<ApiResponse<DiningTableResponse>> create(
             @PathVariable Long branchId,
@@ -43,7 +43,7 @@ public class DiningTableController {
     }
 
     @GetMapping("/branches/{branchId}/tables")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('TABLE_VIEW')")
     @Operation(summary = "List dining tables for a branch")
     public ApiResponse<List<DiningTableResponse>> listByBranch(
             @PathVariable Long branchId,
@@ -55,14 +55,14 @@ public class DiningTableController {
     }
 
     @GetMapping("/tables/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('TABLE_VIEW')")
     @Operation(summary = "Get dining table details by id")
     public ApiResponse<DiningTableResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(tableService.getById(id));
     }
 
     @PutMapping("/tables/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+    @PreAuthorize("hasAuthority('TABLE_MANAGE')")
     @Operation(summary = "Update dining table info")
     public ApiResponse<DiningTableResponse> update(
             @PathVariable Long id,
@@ -72,7 +72,7 @@ public class DiningTableController {
     }
 
     @PatchMapping("/tables/{id}/status")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER')")
+    @PreAuthorize("hasAuthority('SESSION_MANAGE')")
     @Operation(summary = "Update dining table status (EMPTY, OCCUPIED, RESERVED)")
     public ApiResponse<DiningTableResponse> updateStatus(
             @PathVariable Long id,
@@ -82,14 +82,14 @@ public class DiningTableController {
     }
 
     @PostMapping("/tables/{id}/rotate-qr")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+    @PreAuthorize("hasAuthority('TABLE_QR_ROTATE')")
     @Operation(summary = "Rotate table QR secret and increment qrVersion (invalidates old printed QR)")
     public ApiResponse<DiningTableResponse> rotateQr(@PathVariable Long id) {
         return ApiResponse.ok("QR secret rotated successfully", tableService.rotateQrSecret(id));
     }
 
     @DeleteMapping("/tables/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER')")
+    @PreAuthorize("hasAuthority('TABLE_MANAGE')")
     @Operation(summary = "Soft-deactivate a dining table")
     public ApiResponse<DiningTableResponse> deactivate(@PathVariable Long id) {
         return ApiResponse.ok("Dining table deactivated successfully", tableService.deactivate(id));

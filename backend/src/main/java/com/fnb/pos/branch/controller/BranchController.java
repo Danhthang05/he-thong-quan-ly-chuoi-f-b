@@ -29,7 +29,7 @@ public class BranchController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('BRANCH_MANAGE')")
     @Operation(summary = "Create a new branch")
     public ResponseEntity<ApiResponse<BranchResponse>> create(@Valid @RequestBody CreateBranchRequest request) {
         BranchResponse response = branchService.create(request);
@@ -38,7 +38,7 @@ public class BranchController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('BRANCH_VIEW')")
     @Operation(summary = "List branches (paginated)")
     public ApiResponse<PageResponse<BranchResponse>> list(
             @RequestParam(defaultValue = "false") boolean activeOnly,
@@ -48,14 +48,14 @@ public class BranchController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF')")
+    @PreAuthorize("hasAuthority('BRANCH_VIEW')")
     @Operation(summary = "Get branch details by id")
     public ApiResponse<BranchResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(branchService.getById(id));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('BRANCH_MANAGE')")
     @Operation(summary = "Update branch details")
     public ApiResponse<BranchResponse> update(
             @PathVariable Long id,
@@ -65,7 +65,7 @@ public class BranchController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('BRANCH_MANAGE')")
     @Operation(summary = "Soft-deactivate a branch (preserves historical orders/tables)")
     public ApiResponse<BranchResponse> deactivate(@PathVariable Long id) {
         return ApiResponse.ok("Branch deactivated successfully", branchService.deactivate(id));

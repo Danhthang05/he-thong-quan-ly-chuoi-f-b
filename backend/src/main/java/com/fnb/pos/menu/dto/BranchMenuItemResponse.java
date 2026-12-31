@@ -19,6 +19,12 @@ public record BranchMenuItemResponse(
         boolean globalAvailable,
         Boolean branchAvailable,
         boolean effectiveAvailable,
-        List<ModifierGroup> modifiersConfig
+        List<ModifierGroup> modifiersConfig,
+        String ingredients,
+        String spices,
+        String allergens,
+        Integer calories,
+        Integer prepTimeMinutes,
+        int spicyLevel
 ) {
 }

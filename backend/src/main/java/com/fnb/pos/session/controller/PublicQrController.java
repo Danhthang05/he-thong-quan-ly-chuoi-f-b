@@ -91,4 +91,17 @@ public class PublicQrController {
     public ApiResponse<PaymentResponse> requestPayment(@PathVariable String sessionToken) {
         return ApiResponse.ok("VietQR payment generated", paymentService.requestPaymentBySessionToken(sessionToken));
     }
+
+    @PostMapping("/sessions/{sessionToken}/call-staff")
+    @Operation(summary = "Notify branch cashier/waiter that the table requests assistance")
+    public ApiResponse<String> callStaff(
+            @PathVariable String sessionToken,
+            @RequestBody(required = false) CallStaffRequest request
+    ) {
+        sessionService.callStaff(sessionToken, request != null ? request.reason() : null);
+        return ApiResponse.ok("Đã gửi yêu cầu gọi nhân viên", "OK");
+    }
+
+    public record CallStaffRequest(String reason) {
+    }
 }
